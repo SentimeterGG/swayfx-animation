@@ -21,6 +21,7 @@
 #include "sway/input/switch.h"
 #include "sway/commands.h"
 #include "sway/config.h"
+#include "sway/cursor_motion_blur.h"
 #include "sway/criteria.h"
 #include "sway/layer_criteria.h"
 #include "sway/desktop/transaction.h"
@@ -416,6 +417,13 @@ static void config_defaults(struct sway_config *config) {
 	config->liquid_glass_data.noise_intensity = 0.02f;
 	config->liquid_glass_data.chromatic_aberration = 0.5f;
 
+	config->cursor_motion_blur.enable = false;
+	config->cursor_motion_blur.sensitivity = 0.015f;
+	config->cursor_motion_blur.max_blur = 20.0f;
+	config->cursor_motion_blur.smoothing = 0.08f;
+	config->cursor_motion_blur.samples = 12;
+	config->cursor_motion_blur.min_velocity = 100.0f;
+
 	config->shadow_enabled = false;
 	config->shadows_on_csd_enabled = false;
 	config->shadow_blur_sigma = 20.0f;
@@ -625,6 +633,7 @@ bool load_main_config(const char *file, bool is_active, bool validating) {
 
 		config->reloading = false;
 		if (is_active) {
+			cursor_motion_blur_config_changed();
 			request_modeset();
 			if (config->swaynag_config_errors.client != NULL) {
 				swaynag_show(&config->swaynag_config_errors);

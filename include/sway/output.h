@@ -74,6 +74,7 @@ struct sway_output {
 	int max_render_time; // In milliseconds
 	struct wl_event_source *repaint_timer;
 	bool allow_tearing;
+	bool cursor_motion_blur_lock;
 };
 
 struct sway_output_non_desktop {

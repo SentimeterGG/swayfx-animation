@@ -23,6 +23,7 @@
 #include "config.h"
 #include "log.h"
 #include "sway/config.h"
+#include "sway/cursor_motion_blur.h"
 #include "sway/desktop/transaction.h"
 #include "sway/input/input-manager.h"
 #include "sway/input/seat.h"
@@ -346,6 +347,10 @@ static int output_repaint_timer_handler(void *data) {
 		return 0;
 	}
 
+	struct sway_seat *seat = input_manager_get_seat("seat0", false);
+	cursor_motion_blur_evaluate(seat ? seat->cursor : NULL, output,
+		cursor_motion_blur_now_ns());
+
 	output_configure_scene(output, &root->root_scene->tree.node, 1.0f,
 			0, false, false, NULL);
 
@@ -508,6 +513,8 @@ static void begin_destroy(struct sway_output *output) {
 	wl_list_remove(&output->frame.link);
 	wl_list_remove(&output->request_state.link);
 
+	cursor_motion_blur_output_removed(output);
+
 	// Remove the scene_output first to ensure that the scene does not emit
 	// events for this output.
 	wlr_scene_output_destroy(output->scene_output);
@@ -664,6 +671,8 @@ void handle_new_output(struct wl_listener *listener, void *data) {
 
 	output->repaint_timer = wl_event_loop_add_timer(server->wl_event_loop,
 		output_repaint_timer_handler, output);
+
+	cursor_motion_blur_output_added(output);
 
 	if (server->session_lock.lock) {
 		sway_session_lock_add_output(server->session_lock.lock, output);

@@ -843,6 +843,46 @@ The default colors are:
 	Adjusts the percentage of saturation for the blur between 0 and 2
 	while 1.1 (110%) is the default value.
 
+*cursor_motion_blur* enable|disable|toggle
+	Enables native directional motion blur on the Sway cursor. When enabled,
+	software cursors are forced so the blur can be composited in the output
+	render pass; disabling restores hardware cursors. Disabled by default.
+	All cursor_motion_blur commands can be changed at runtime.
+
+*cursor_motion_blur sensitivity* <float>
+	Blur length in layout pixels per pixel/second of cursor speed above
+	*cursor_motion_blur min_velocity*. Range 0 - 1, default 0.015.
+
+*cursor_motion_blur max* <float>
+	Maximum blur length in layout pixels. Range 0 - 64, default 20.
+
+*cursor_motion_blur smoothing* <float>
+	Exponential time constant in seconds for blur build-up and decay.
+	Range 0.005 - 1.0, default 0.08.
+
+*cursor_motion_blur samples* <int>
+	Number of directional blur samples in the cursor shader.
+	Range 2 - 32, default 12.
+
+*cursor_motion_blur min_velocity* <float>
+	Cursor speed in layout pixels/second below which no blur is added.
+	Range 0 - 10000, default 100.
+
+*cursor_motion_blur_sensitivity* <float>
+	Equivalent to *cursor_motion_blur sensitivity*.
+
+*cursor_motion_blur_max* <float>
+	Equivalent to *cursor_motion_blur max*.
+
+*cursor_motion_blur_smoothing* <float>
+	Equivalent to *cursor_motion_blur smoothing*.
+
+*cursor_motion_blur_samples* <int>
+	Equivalent to *cursor_motion_blur samples*.
+
+*cursor_motion_blur_min_velocity* <float>
+	Equivalent to *cursor_motion_blur min_velocity*.
+
 *default_border* normal|none|pixel [<n>]
 	Set default border style for new tiled windows. Config reload won't affect
 	existing windows, only newly created ones after the reload.

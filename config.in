@@ -1,5 +1,13 @@
 # SwayFX settings
 
+# Native directional motion blur on the Sway cursor
+# cursor_motion_blur enable
+# cursor_motion_blur sensitivity 0.015
+# cursor_motion_blur max 20
+# cursor_motion_blur smoothing 0.08
+# cursor_motion_blur samples 12
+# cursor_motion_blur min_velocity 100
+
 animation_duration_ms 250
 
 blur disable

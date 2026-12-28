@@ -19,6 +19,7 @@
 #include "log.h"
 #include "util.h"
 #include "sway/commands.h"
+#include "sway/cursor_motion_blur.h"
 #include "sway/input/cursor.h"
 #include "sway/input/keyboard.h"
 #include "sway/input/tablet.h"
@@ -329,6 +330,7 @@ void pointer_motion(struct sway_cursor *cursor, uint32_t time_msec,
 	}
 
 	wlr_cursor_move(cursor->cursor, device, dx, dy);
+	cursor_motion_blur_on_motion(cursor, cursor_motion_blur_now_ns());
 
 	seatop_pointer_motion(cursor->seat, time_msec);
 }
@@ -567,6 +569,7 @@ static void handle_tablet_tool_position(struct sway_cursor *cursor,
 		wlr_cursor_move(cursor->cursor, input_device->wlr_device, dx, dy);
 		break;
 	}
+	cursor_motion_blur_on_motion(cursor, cursor_motion_blur_now_ns());
 
 	double sx, sy;
 	struct wlr_surface *surface = NULL;
@@ -1032,6 +1035,8 @@ void sway_cursor_destroy(struct sway_cursor *cursor) {
 
 	wl_event_source_remove(cursor->hide_source);
 
+	cursor_motion_blur_reset(cursor);
+
 	wl_list_remove(&cursor->image_surface_destroy.link);
 	wl_list_remove(&cursor->hold_begin.link);
 	wl_list_remove(&cursor->hold_end.link);
@@ -1186,6 +1191,7 @@ void cursor_warp_to_container(struct sway_cursor *cursor,
 	double y = container->pending.y + container->pending.height / 2.0;
 
 	wlr_cursor_warp(cursor->cursor, NULL, x, y);
+	cursor_motion_blur_reset(cursor);
 	cursor_unhide(cursor);
 }
 
@@ -1203,6 +1209,7 @@ void cursor_warp_to_workspace(struct sway_cursor *cursor,
 	double y = workspace->y + workspace->height / 2.0;
 
 	wlr_cursor_warp(cursor->cursor, NULL, x, y);
+	cursor_motion_blur_reset(cursor);
 	cursor_unhide(cursor);
 }
 
@@ -1294,6 +1301,7 @@ static void warp_to_constraint_cursor_hint(struct sway_cursor *cursor) {
 		double ly = sy + con->pending.content_y - view->geometry.y;
 
 		wlr_cursor_warp(cursor->cursor, NULL, lx, ly);
+		cursor_motion_blur_reset(cursor);
 
 		// Warp the pointer as well, so that on the next pointer rebase we don't
 		// send an unexpected synthetic motion event to clients.

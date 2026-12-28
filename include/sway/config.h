@@ -536,6 +536,15 @@ struct sway_config {
 	bool liquid_glass_enabled;
 	struct liquid_glass_data liquid_glass_data;
 
+	struct {
+		bool enable;
+		float sensitivity;
+		float max_blur;
+		float smoothing;
+		int samples;
+		float min_velocity;
+	} cursor_motion_blur;
+
 	bool shadow_enabled;
 	bool shadows_on_csd_enabled;
 	int shadow_blur_sigma;

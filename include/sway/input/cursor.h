@@ -5,6 +5,7 @@
 #include <wlr/types/wlr_pointer_constraints_v1.h>
 #include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_compositor.h>
+#include "sway/cursor_motion_blur.h"
 #include "sway/input/seat.h"
 #include "config.h"
 
@@ -18,6 +19,7 @@
 struct sway_cursor {
 	struct sway_seat *seat;
 	struct wlr_cursor *cursor;
+	struct cursor_motion_blur_state motion_blur;
 	struct {
 		double x, y;
 		struct sway_node *node;

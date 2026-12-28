@@ -4,6 +4,7 @@
 #include <wlr/types/wlr_cursor.h>
 #include <wlr/types/wlr_pointer.h>
 #include "sway/commands.h"
+#include "sway/cursor_motion_blur.h"
 #include "sway/input/cursor.h"
 #include "sway/server.h"
 
@@ -23,6 +24,7 @@ static struct cmd_results *handle_command(struct sway_cursor *cursor,
 		int delta_x = strtol(argv[1], NULL, 10);
 		int delta_y = strtol(argv[2], NULL, 10);
 		wlr_cursor_move(cursor->cursor, NULL, delta_x, delta_y);
+		cursor_motion_blur_reset(cursor);
 		cursor_rebase(cursor);
 		wlr_seat_pointer_notify_frame(cursor->seat->wlr_seat);
 	} else if (strcasecmp(argv[0], "set") == 0) {
@@ -33,6 +35,7 @@ static struct cmd_results *handle_command(struct sway_cursor *cursor,
 		float x = strtof(argv[1], NULL) / root->width;
 		float y = strtof(argv[2], NULL) / root->height;
 		wlr_cursor_warp_absolute(cursor->cursor, NULL, x, y);
+		cursor_motion_blur_reset(cursor);
 		cursor_rebase(cursor);
 		wlr_seat_pointer_notify_frame(cursor->seat->wlr_seat);
 	} else {
