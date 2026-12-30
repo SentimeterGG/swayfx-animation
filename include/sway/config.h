@@ -545,6 +545,15 @@ struct sway_config {
 		float min_velocity;
 	} cursor_motion_blur;
 
+	struct {
+		bool enable;
+		float sensitivity;
+		float max_blur;
+		float smoothing;
+		int samples;
+		float min_velocity;
+	} window_motion_blur;
+
 	bool shadow_enabled;
 	bool shadows_on_csd_enabled;
 	int shadow_blur_sigma;

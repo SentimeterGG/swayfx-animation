@@ -24,6 +24,7 @@
 #include "log.h"
 #include "sway/config.h"
 #include "sway/cursor_motion_blur.h"
+#include "sway/window_motion_blur.h"
 #include "sway/desktop/transaction.h"
 #include "sway/input/input-manager.h"
 #include "sway/input/seat.h"
@@ -347,9 +348,10 @@ static int output_repaint_timer_handler(void *data) {
 		return 0;
 	}
 
+	uint64_t now_ns = cursor_motion_blur_now_ns();
 	struct sway_seat *seat = input_manager_get_seat("seat0", false);
-	cursor_motion_blur_evaluate(seat ? seat->cursor : NULL, output,
-		cursor_motion_blur_now_ns());
+	cursor_motion_blur_evaluate(seat ? seat->cursor : NULL, output, now_ns);
+	window_motion_blur_evaluate(output, now_ns);
 
 	output_configure_scene(output, &root->root_scene->tree.node, 1.0f,
 			0, false, false, NULL);

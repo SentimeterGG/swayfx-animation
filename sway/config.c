@@ -424,6 +424,13 @@ static void config_defaults(struct sway_config *config) {
 	config->cursor_motion_blur.samples = 12;
 	config->cursor_motion_blur.min_velocity = 100.0f;
 
+	config->window_motion_blur.enable = false;
+	config->window_motion_blur.sensitivity = 0.01f;
+	config->window_motion_blur.max_blur = 32.0f;
+	config->window_motion_blur.smoothing = 0.06f;
+	config->window_motion_blur.samples = 12;
+	config->window_motion_blur.min_velocity = 200.0f;
+
 	config->shadow_enabled = false;
 	config->shadows_on_csd_enabled = false;
 	config->shadow_blur_sigma = 20.0f;
@@ -634,6 +641,7 @@ bool load_main_config(const char *file, bool is_active, bool validating) {
 		config->reloading = false;
 		if (is_active) {
 			cursor_motion_blur_config_changed();
+			window_motion_blur_config_changed();
 			request_modeset();
 			if (config->swaynag_config_errors.client != NULL) {
 				swaynag_show(&config->swaynag_config_errors);

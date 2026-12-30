@@ -1,4 +1,4 @@
-# Native Sway Directional Cursor Motion Blur — Implementation Plan
+# Native Sway Directional Motion Blur — Cursor & Windows
 
 ## 1. Source tree and exact versions
 
@@ -152,6 +152,13 @@ clipped, and rendering is clipped only to the current output damage region.
 `GL_TEXTURE_2D` (RGBA/RGBX) cursor textures use the shader; external textures
 fall back to `fx_render_pass_add_texture()`.
 
+Since the window motion blur (section 8) shares this shader, each sample also
+carries a rounded-corner mask (`corner_alpha` evaluated at the *head* position,
+`gl_FragCoord + blur_offset * t`) so a window's rounded corners smear along the
+direction of motion without bleeding outside the original rounded box, and the
+whole streak is clipped by the window's `clipped_region` and
+`discard_transparent` semantics exactly like `tex.frag`.
+
 ## 6. Performance and damage strategy
 
 - No per-frame allocations, no CPU readback, no CPU-GPU sync; one extra GL draw
@@ -224,3 +231,63 @@ Complete and building (`ninja -C build`, all targets link; wlroots untouched).
   visual streak, multi-seat cursors (blur currently follows the default seat's
   cursor — a second seat's software cursor on the same output shares the
   scene-level blur parameters).
+
+## 8. Window motion blur
+
+A second, fully independent effect applies the same directional blur to moving
+**windows**. It reuses the math of section 4 (identical constants and
+exponential filters) but samples positions differently: instead of motion
+events, each container's `scene_tree` node is sampled once per output frame via
+`wlr_scene_node_coords()` in `output_repaint_timer_handler()` right after the
+cursor evaluate call. This makes it frame-rate independent by construction (dt
+is real elapsed time) and it naturally covers every animation source: move,
+resize, fullscreen zoom, floating drag, workspace slide/switch, and scrollable
+columns.
+
+Configuration is a separate `window_motion_blur` namespace (`enable`
+(default off), `sensitivity 0.01`, `max 32`, `smoothing 0.06`, `samples 12`,
+`min_velocity 200` — tuned for window-sized streaks and slightly noisier
+per-frame sampling) with both subcommand and SwayFX-style alias forms, mirroring
+the cursor commands.
+
+Architecture:
+
+- **Sway** (`sway/window_motion_blur.c`, new): per-container
+  `struct window_motion_blur_state motion_blur` in `struct sway_container`.
+  `window_motion_blur_evaluate()` walks the output's workspaces (tiling,
+  floating, fullscreen; recursing into children) once per frame, updates
+  velocity/blur/direction, syncs a `struct motion_blur_data` onto the
+  container's scene tree, and damages the union of the previous and current
+  boxes expanded by `(max_blur + 2) * output scale` in buffer coordinates.
+  While the streak decays, that damage schedules the next frame; two final
+  clear frames repaint the tail after the snap to zero.
+- **scenefx**: `wlr_scene_tree_set_motion_blur()` stores the parameters on any
+  `wlr_scene_tree`; render-list construction inherits them down the tree
+  (cursor work established the direction/normalization rules, so a U-turn
+  collapses the streak instead of flipping it).
+  - Buffer nodes render through the generalized `fx_render_pass_add_motion_blur()`
+    (same expanded-quad math as the cursor pass, plus rounded-corner and
+    `clipped_region` uniforms). The clip region is the node's visibility region
+    expanded along the streak and intersected with frame damage, so occlusion
+    culling still applies and occluding windows (rendered later in the list)
+    repaint over the tail.
+  - Rect nodes (borders, title bars, dim rects) smear by layering shifted,
+    fading copies along the streak — the alpha-weighted stack reproduces the
+    shader's weighting, keeping title bars and borders visually attached to
+    the streak.
+  - Direct scanout is rejected for entries carrying an active blur so the
+    effect is never silently dropped.
+- Teleports are reseeded (single-frame jumps > 600 px — e.g. moving a window
+  between outputs with animations disabled), and toggling the effect off
+  resets state and damages the last streak region so nothing persists.
+
+### Window blur test results
+- `sway --validate`: all valid forms accepted; out-of-range/malformed values
+  rejected per parameter; unknown subcommands rejected.
+- Numerical harness (mirror of `sway/window_motion_blur.c`, per-frame
+  sampling): ramp reaches the velocity target (integer node positions quantize
+  per-frame velocity by ±1 px/frame — the 12 ms velocity filter absorbs it);
+  decay settles in ~383 ms; 60 Hz vs 165 Hz trajectories identical (rel
+  diff 0.0000); U-turn direction passes through zero (min |dir| 0.148) with
+  exactly one sign flip; teleports and > 100 ms gaps reseed without spikes;
+  slow motion below `min_velocity` produces no blur; zero motion is NaN-free.

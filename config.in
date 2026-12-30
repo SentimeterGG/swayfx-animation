@@ -8,6 +8,15 @@
 # cursor_motion_blur samples 12
 # cursor_motion_blur min_velocity 100
 
+# Native directional motion blur on moving windows (independent from the
+# cursor setting; defaults tuned for window-sized streaks)
+# window_motion_blur enable
+# window_motion_blur sensitivity 0.01
+# window_motion_blur max 32
+# window_motion_blur smoothing 0.06
+# window_motion_blur samples 12
+# window_motion_blur min_velocity 200
+
 animation_duration_ms 250
 
 blur disable

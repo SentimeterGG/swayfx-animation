@@ -1146,6 +1146,49 @@ The default colors are:
 	state. Using _allow_ or _deny_ controls the window's ability to set itself
 	as urgent. By default, windows are allowed to set their own urgency.
 
+*window_motion_blur* enable|disable|toggle
+	Enables native directional motion blur on moving windows. The blur follows
+	the window's movement direction, scales with its velocity and decays
+	smoothly to zero when it stops. Works with all window animations (move,
+	resize, fullscreen, workspace switch) and preserves rounded corners.
+	This setting is fully independent from *cursor_motion_blur*.
+	Disabled by default. All window_motion_blur commands can be changed at
+	runtime.
+
+*window_motion_blur sensitivity* <float>
+	Blur length in layout pixels per pixel/second of window speed above
+	*window_motion_blur min_velocity*. Range 0 - 1, default 0.01.
+
+*window_motion_blur max* <float>
+	Maximum blur length in layout pixels. Range 0 - 64, default 32.
+
+*window_motion_blur smoothing* <float>
+	Exponential time constant in seconds for blur build-up and decay.
+	Range 0.005 - 1.0, default 0.06.
+
+*window_motion_blur samples* <int>
+	Number of directional blur samples in the window shader.
+	Range 2 - 32, default 12.
+
+*window_motion_blur min_velocity* <float>
+	Window speed in layout pixels/second below which no blur is added.
+	Range 0 - 10000, default 200.
+
+*window_motion_blur_sensitivity* <float>
+	Equivalent to *window_motion_blur sensitivity*.
+
+*window_motion_blur_max* <float>
+	Equivalent to *window_motion_blur max*.
+
+*window_motion_blur_smoothing* <float>
+	Equivalent to *window_motion_blur smoothing*.
+
+*window_motion_blur_samples* <int>
+	Equivalent to *window_motion_blur samples*.
+
+*window_motion_blur_min_velocity* <float>
+	Equivalent to *window_motion_blur min_velocity*.
+
 *workspace* [--no-auto-back-and-forth] [number] <[num:]name>
 	Switches to the specified workspace. The _num:_ portion of the name is
 	optional and will be used for ordering. If _num:_ is not given and

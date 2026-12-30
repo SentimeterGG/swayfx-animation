@@ -17,6 +17,7 @@ sway_sources = files(
 	'swaynag.c',
 	'xdg_activation_v1.c',
 	'xdg_decoration.c',
+	'window_motion_blur.c',
 
 	'desktop/idle_inhibit_v1.c',
 	'desktop/layer_shell.c',
@@ -168,6 +169,7 @@ sway_sources = files(
 	'commands/workspace_layout.c',
 	'commands/workspace_switch_anim.c',
 	'commands/workspace_switch_curve.c',
+	'commands/window_motion_blur.c',
 	'commands/workspace_anim_duration_ms.c',
 	'commands/workspace_anim_step_ms.c',
 	'commands/ws_auto_back_and_forth.c',

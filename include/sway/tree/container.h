@@ -7,6 +7,7 @@
 #include "list.h"
 #include "sway/animation_manager.h"
 #include "sway/tree/node.h"
+#include "sway/window_motion_blur.h"
 
 struct sway_view;
 struct sway_seat;
@@ -196,6 +197,8 @@ struct sway_container {
 		bool close_running;
 		bool close_title_bar;
 	} animation_state;
+
+	struct window_motion_blur_state motion_blur;
 
 	struct {
 		struct wl_signal destroy;

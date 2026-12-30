@@ -38,6 +38,18 @@ Native, velocity-based directional motion blur on the Sway cursor (not a trail).
 
 Equivalent SwayFX-style alias commands also exist: `cursor_motion_blur_sensitivity`, `cursor_motion_blur_max`, `cursor_motion_blur_smoothing`, `cursor_motion_blur_samples`, and `cursor_motion_blur_min_velocity`.
 
+### Window Motion Blur
+Native, velocity-based directional motion blur on moving windows (not a trail): the streak follows the movement direction, scales with velocity and decays smoothly to zero at rest. Works with every window animation (move, resize, fullscreen, workspace switch) and preserves rounded corners. Fully independent from the cursor setting; all options are runtime-changeable via `swaymsg`.
+
+- `window_motion_blur enable|disable|toggle`: Enable or disable the effect (default: `disable`).
+- `window_motion_blur sensitivity <float>`: Blur length in layout pixels per px/s of speed above `min_velocity` (0-1, default: `0.01`).
+- `window_motion_blur max <float>`: Maximum blur length in layout pixels (0-64, default: `32`).
+- `window_motion_blur smoothing <float>`: Exponential time constant in seconds for build-up and decay (0.005-1.0, default: `0.06`).
+- `window_motion_blur samples <int>`: Number of directional shader samples (2-32, default: `12`).
+- `window_motion_blur min_velocity <float>`: Minimum speed in layout px/s before blur starts (0-10000, default: `200`).
+
+Equivalent SwayFX-style alias commands also exist: `window_motion_blur_sensitivity`, `window_motion_blur_max`, `window_motion_blur_smoothing`, `window_motion_blur_samples`, and `window_motion_blur_min_velocity`.
+
 ### Animations
 Control the duration and easing of window open, close, and move/resize animations.
 
